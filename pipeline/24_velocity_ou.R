@@ -270,6 +270,15 @@ print(family)
 
 print(metrics, width = Inf)
 print(bets, n = Inf, width = Inf)
+
+# per-pitch results, for the pitcher predictability score (pipeline/28_pitcher_score.R)
+arrow::write_parquet(tibble(
+  game_pk = game, game_date = test$game_date[rows], pitcher = test$pitcher[rows], actual = actual,
+  speed = y_speed, line_even = line_even, line_fam = line_fam, line_gap = line_gap, has_gap = has_gap,
+  p_model_even = sc_even$probs$model, p_book_even = sc_even$probs$`book: count-aware mix`,
+  p_model_fam = p_over_by(line_fam, "p_model"), p_book_fam = p_over_by(line_fam, "mix_b"),
+  p_model_gap = sc_gap$probs$model, p_book_gap = sc_gap$probs$`book: count-aware mix`),
+  "data/predictions/velo_ou_2026_rows.parquet")
 saveRDS(list(metrics = metrics, bets = bets, methods = methods, family = family,
              settings = list(VELO_GAMES = VELO_GAMES, SD_FLOOR = SD_FLOOR, TODAY_SHRINK = TODAY_SHRINK,
                              COUNT_SHRINK = COUNT_SHRINK, HOLDS = HOLDS, EDGES = EDGES),
